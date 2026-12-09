@@ -1,108 +1,96 @@
-# 🎵 MusicRoom
+# Music Room
 
-## Description
+Application mobile collaborative autour de la musique.
 
-MusicRoom est une plateforme mobile collaborative permettant aux utilisateurs de partager une expérience musicale en temps réel.
+## Organisation du travail en équipe
 
-L'application propose plusieurs fonctionnalités sociales autour de la musique :
+Le développement est réparti **par service fonctionnel**. Chaque service dispose d'une branche Git dédiée, sur laquelle les membres concernés travaillent sans modifier directement la version de production.
 
-- Création et gestion de compte utilisateur
-- Authentification classique et via Google
-- Gestion du profil utilisateur
-- Vote collaboratif sur les musiques lors d'événements
-- Création et édition collaborative de playlists en temps réel
-- Gestion des permissions et de la visibilité des contenus
+L'objectif est de permettre le développement en parallèle, tout en conservant une version **`prod` stable et intégrable**.
 
----
+## 1. Répartition des services
 
-# Fonctionnalités
+| Branche | Service |
+| --- | --- |
+| `service/auth` | Authentification |
+| `service/profile` | Profil utilisateur |
+| `service/playlists` | Édition collaborative |
+| `service/votes` | Music Track Vote |
+| `service/delegation` | Music Control Delegation |
+| `service/mobile` | Application mobile |
+| `service/infrastructure` | Socle technique partagé |
 
-## Authentification
+## Les services de music-room
 
-### Authentification classique
+### Authentification
 
-- Inscription par email
-- Connexion par email et mot de passe
-- Validation de l'adresse email
-- Réinitialisation du mot de passe
+[ ] Creation d'un profil utilisateur
+    [ ] Mail/Mdp
+    [ ] Compte Facebook ou Google
 
-### Authentification sociale
 
-- Connexion via Google OAuth 2.0
+### Profil utilisateur
 
-### Gestion du profil
+[ ] Lier son profil a son compte Facebook ou Google
+[ ] Mettre a jour ses informations public
+    [ ] Nom utilisateur
+    [ ] 
+[ ] Mettre a jour ses informations (visible par les amis)
+    [ ] 
+[ ] Mettre a jour ses informations privee
+    [ ] 
+[ ] Mettre a jour les preferences musicales
+    [ ] 
 
-L'utilisateur peut gérer :
+### Music Track Vote
 
-- Informations publiques
-- Informations privées
-- Informations visibles uniquement par ses amis
-- Préférences musicales
+[ ] Creation d'un groupe
+[ ] Mode public
+    [ ] Visible par tous et rejoignable par tout le monde
+[ ] Mode Privee
+    [ ] Visible et rejoignable par les utilisateur invites
+[ ] Systeme de permission
+    [ ] Par default, tout le monde peut voter et/ou suggerer une musique
+    [ ] Seulement les utilisateur invites
+    [ ] Present sur une plage horraire precise
+[ ] Trier la liste des suggestion par vote
 
----
+### Music Playlist Editor
 
-# Services implémentés
+### Music Control Delegation.
 
-## 1. Music Track Vote
 
-Organisation d'événements musicaux collaboratifs.
+## Commandes Git essentielles
 
-Fonctionnalités :
 
-- Création d'événements
-- Événements publics ou privés
-- Invitation d'utilisateurs
-- Suggestion de morceaux
-- Vote sur les morceaux
-- Réorganisation automatique du classement selon les votes
+### Créer une branche de service
 
-Gestion des droits :
-
-- Accès libre
-- Accès réservé aux invités
-- Système de licences
-
----
-
-## 2. Music Playlist Editor
-
-Création et édition collaborative de playlists.
-
-Fonctionnalités :
-
-- Création de playlists
-- Modification en temps réel
-- Ajout de morceaux
-- Suppression de morceaux
-- Réorganisation des titres
-- Gestion des conflits de modification
-
-Gestion des droits :
-
-- Playlist publique
-- Playlist privée
-- Édition réservée à certains utilisateurs
-
----
-
-# Structure du Projet
-
-```text
-backend/
-├──
-│ ├── 
-│ └── 
-
-mobile/
-├──
-│ ├── 
-│ └── 
+```bash
+git switch prod
+git pull origin prod
+git switch -c service/auth
+git push -u origin service/auth
 ```
 
----
+Remplacer `auth` par `profile`, `playlists`, `votes`, etc.
 
-# Installation
+### Travailler sur sa branche
 
-## Backend
+```bash
+git switch service/auth
+git add .
+git commit -m "feat(auth): add user registration"
+git push origin service/auth
+```
 
-## Mobile
+## Dépendances entre services
+
+Ordre de démarrage conseillé :
+
+1. **Infrastructure** : serveur, base de données, conventions et CI.
+2. **Authentification** : identité et gestion des sessions.
+3. **Profil** : données utilisateur et visibilité.
+4. **Playlists et votes** : développement en parallèle dès que les contrats communs sont fixés.
+5. **Mobile** : démarrage tôt avec écrans et API simulées, puis intégration progressive des API réelles.
+
+Le développement en parallèle est possible même si certains services ne sont pas encore terminés : utiliser des contrats API et des données de test convenus à l'avance.
