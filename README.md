@@ -8,57 +8,66 @@ Le développement est réparti **par service fonctionnel**. Chaque service dispo
 
 L'objectif est de permettre le développement en parallèle, tout en conservant une version **`prod` stable et intégrable**.
 
-## 1. Répartition des services
+## Répartition des services
 
 | Branche | Service |
 | --- | --- |
 | `service/auth` | Authentification |
 | `service/profile` | Profil utilisateur |
-| `service/playlists` | Édition collaborative |
 | `service/votes` | Music Track Vote |
+| `service/playlists` | Music Playlist Editor |
 | `service/delegation` | Music Control Delegation |
 | `service/mobile` | Application mobile |
-| `service/infrastructure` | Socle technique partagé |
+| `service/infrastructure` | Infrastructure technique |
 
 ## Les services de music-room
 
 ### Authentification
 
-[ ] Creation d'un profil utilisateur
-    [ ] Mail/Mdp
-    [ ] Compte Facebook ou Google
-
+- [ ] Creation d'un profil utilisateur
+    - [ ] Mail/Mdp
+    - [ ] Compte Facebook ou Google
 
 ### Profil utilisateur
 
-[ ] Lier son profil a son compte Facebook ou Google
-[ ] Mettre a jour ses informations public
-    [ ] Nom utilisateur
-    [ ] 
-[ ] Mettre a jour ses informations (visible par les amis)
-    [ ] 
-[ ] Mettre a jour ses informations privee
-    [ ] 
-[ ] Mettre a jour les preferences musicales
-    [ ] 
+- [ ] Lier son profil a son compte Facebook ou Google
+- [ ] Mettre a jour ses informations public
+    - [ ] Nom utilisateur
+- [ ] Mettre a jour ses informations (visible par les amis)
+    - [ ] Liste d'amis
+- [ ] Mettre a jour ses informations privee
+    - [ ] Mot de passe
+    - [ ] Adresse email
+- [ ] Mettre a jour les preferences musicales
+    - [ ] Titre favoris
 
 ### Music Track Vote
 
-[ ] Creation d'un groupe
-[ ] Mode public
-    [ ] Visible par tous et rejoignable par tout le monde
-[ ] Mode Privee
-    [ ] Visible et rejoignable par les utilisateur invites
-[ ] Systeme de permission
-    [ ] Par default, tout le monde peut voter et/ou suggerer une musique
-    [ ] Seulement les utilisateur invites
-    [ ] Present sur une plage horraire precise
-[ ] Trier la liste des suggestion par vote
+- [ ] Création d'un groupe
+- [ ] Mode public
+    - [ ] Visible et rejoignable par tout le monde
+- [ ] Mode privée
+    - [ ] Visible et rejoignable par les utilisateurs invités
+- [ ] Systeme de permission
+    - [ ] Par default, tout le monde peut voter et/ou suggerer une musique
+    - [ ] Seulement les utilisateur invités
+    - [ ] Present sur une plage horraire precise
+- [ ] Trier la liste des suggestion par vote
 
 ### Music Playlist Editor
 
+- [ ] Création d'une playlist
+- [ ] Mode public
+    - [ ] Visible par tout le monde
+- [ ] Mode privée
+    - [ ] Visible par les utilisateurs invités
+- [ ] Systeme de permission
+    - [ ] Par default, tout le monde peut modifier la playlist
+    - [ ] Seulement les utilisateur invités
+
 ### Music Control Delegation.
 
+- [ ] ...
 
 ## Commandes Git essentielles
 
