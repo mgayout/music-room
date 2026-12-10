@@ -29,7 +29,7 @@ Les deux fonctionnalités partagent les comptes utilisateurs, les morceaux, les 
 |---|---|---|
 | Application mobile | **React Native + Expo** | Interface Android/iOS |
 | Langage | **TypeScript** | Langage commun au mobile et au serveur |
-| Backend | **Node.js + NestJS** | API et logique métier |
+| Backend | **Node.js + NestJS ** ou FastAPI ou Flask | API et logique métier |
 | Communication | **REST + WebSocket** | Requêtes et mises à jour temps réel |
 | Base de données | **PostgreSQL** | Stockage des utilisateurs, playlists et votes |
 | Accès aux données | **Prisma** | Modèles et requêtes à la base |
