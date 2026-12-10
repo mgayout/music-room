@@ -91,15 +91,3 @@ git add .
 git commit -m "feat(auth): add user registration"
 git push origin service/auth
 ```
-
-## Dépendances entre services
-
-Ordre de démarrage conseillé :
-
-1. **Infrastructure** : serveur, base de données, conventions et CI.
-2. **Authentification** : identité et gestion des sessions.
-3. **Profil** : données utilisateur et visibilité.
-4. **Playlists et votes** : développement en parallèle dès que les contrats communs sont fixés.
-5. **Mobile** : démarrage tôt avec écrans et API simulées, puis intégration progressive des API réelles.
-
-Le développement en parallèle est possible même si certains services ne sont pas encore terminés : utiliser des contrats API et des données de test convenus à l'avance.
