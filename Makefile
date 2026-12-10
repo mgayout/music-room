@@ -1,7 +1,10 @@
-.PHONY: up down restart logs ps clean
+.PHONY: up down restart logs ps clean build
 
 up:
 	docker compose up -d
+
+build:
+	docker compose up --build
 
 down:
 	docker compose down

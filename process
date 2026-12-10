@@ -1,0 +1,18 @@
+npm install -g @nestjs/cli
+
+
+-----
+
+
+
+-----
+
+cd backend
+npm run start:dev
+localhost:3000
+
+
+
+--------
+
+
