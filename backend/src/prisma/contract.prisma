@@ -1,0 +1,304 @@
+// use prisma-8
+
+// =============================================================
+// Mixins & enums
+// =============================================================
+
+model mixin Timestamps {
+  createdAt DateTime @default(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+}
+
+// Qui peut voir une information du profil.
+enum Visibility {
+  @@type("pg/text@1")
+  PUBLIC  = "public"
+  FRIENDS = "friends"
+  PRIVATE = "private"
+}
+
+// Visibilité d'une playlist ou d'un événement.
+enum RoomVisibility {
+  @@type("pg/text@1")
+  PUBLIC  = "public"
+  PRIVATE = "private"
+}
+
+enum OAuthProvider {
+  @@type("pg/text@1")
+  GOOGLE   = "google"
+  FACEBOOK = "facebook"
+}
+
+enum AuthTokenType {
+  @@type("pg/text@1")
+  EMAIL_VERIFICATION = "email_verification"
+  PASSWORD_RESET     = "password_reset"
+}
+
+enum FriendshipStatus {
+  @@type("pg/text@1")
+  PENDING  = "pending"
+  ACCEPTED = "accepted"
+}
+
+// Source du morceau (API musicale externe).
+enum TrackSource {
+  @@type("pg/text@1")
+  DEEZER  = "deezer"
+  SPOTIFY = "spotify"
+}
+
+// Playlist Editor : qui peut modifier la playlist.
+enum EditPolicy {
+  @@type("pg/text@1")
+  EVERYONE = "everyone"
+  INVITED  = "invited"
+}
+
+// Track Vote : qui peut voter.
+enum VotePolicy {
+  @@type("pg/text@1")
+  EVERYONE = "everyone"
+  INVITED  = "invited"
+  LOCATION = "location" // présent dans la zone et pendant le créneau
+}
+
+enum EventTrackStatus {
+  @@type("pg/text@1")
+  QUEUED  = "queued"
+  PLAYING = "playing"
+  PLAYED  = "played"
+}
+
+// =============================================================
+// Comptes & authentification
+// =============================================================
+
+model User {
+  id              String    @id @onCreate(uuid())
+  email           String    @unique
+  username        String    @unique
+  passwordHash    String?   // null si le compte n'utilise que Google/Facebook
+  emailVerifiedAt DateTime?
+
+  // Profil
+  displayName       String?   // toujours public
+  avatarUrl         String?   // toujours public
+  bio               String?
+  bioVisibility     Visibility @default(PUBLIC)
+  musicGenres       String[]   @default(sql`'{}'`)
+  musicVisibility   Visibility @default(FRIENDS)
+  birthDate         Date?
+  birthVisibility   Visibility @default(PRIVATE)
+
+  +Timestamps
+
+  oauthAccounts   OAuthAccount[]
+  authTokens      AuthToken[]
+  refreshTokens   RefreshToken[]
+  playlists       Playlist[]
+  events          Event[]
+}
+
+model OAuthAccount {
+  id                String        @id @onCreate(uuid())
+  provider          OAuthProvider
+  providerAccountId String
+  userId            String
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt         DateTime      @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@unique([userId, provider])
+}
+
+// Jetons à usage unique (validation email, reset mot de passe).
+// On stocke uniquement le hash du jeton envoyé par email.
+model AuthToken {
+  id        String        @id @onCreate(uuid())
+  type      AuthTokenType
+  tokenHash String        @unique
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime      @default(now())
+
+  @@index([userId])
+}
+
+// Sessions JWT : un refresh token par appareil connecté.
+model RefreshToken {
+  id         String    @id @onCreate(uuid())
+  tokenHash  String    @unique
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent  String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// Demande d'ami : requester -> addressee. Une seule ligne par paire.
+model Friendship {
+  requesterId String
+  requester   User             @relation("FriendshipRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addresseeId String
+  addressee   User             @relation("FriendshipAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  status      FriendshipStatus @default(PENDING)
+  +Timestamps
+
+  @@id([requesterId, addresseeId])
+  @@index([addresseeId])
+  @@check(expression: sql`"requesterId" <> "addresseeId"`, name: "friendship_not_self")
+}
+
+// =============================================================
+// Morceaux
+// =============================================================
+
+// Cache local des morceaux issus de l'API musicale.
+model Track {
+  id         String      @id @onCreate(uuid())
+  source     TrackSource
+  externalId String
+  title      String
+  artist     String
+  album      String?
+  durationMs Int
+  coverUrl   String?
+  previewUrl String?
+  createdAt  DateTime    @default(now())
+
+  @@unique([source, externalId])
+}
+
+// =============================================================
+// Music Playlist Editor
+// =============================================================
+
+model Playlist {
+  id          String         @id @onCreate(uuid())
+  name        String
+  description String?
+  ownerId     String
+  owner       User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  visibility  RoomVisibility @default(PUBLIC)
+  editPolicy  EditPolicy     @default(EVERYONE)
+  // Incrémenté à chaque modification : verrou optimiste pour les éditions concurrentes.
+  version     Int            @default(0)
+  +Timestamps
+
+  tracks  PlaylistTrack[]
+  members PlaylistMember[]
+
+  @@index([ownerId])
+}
+
+// Utilisateur invité dans une playlist (lecture seule ou édition).
+model PlaylistMember {
+  playlistId  String
+  playlist    Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  canEdit     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@id([playlistId, userId])
+  @@index([userId])
+}
+
+model PlaylistTrack {
+  id         String   @id @onCreate(uuid())
+  playlistId String
+  playlist   Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  trackId    String
+  track      Track    @relation(fields: [trackId], references: [id])
+  position   Int
+  addedById  String?
+  addedBy    User?    @relation(fields: [addedById], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+
+  @@index([playlistId, position])
+  @@check(expression: sql`"position" >= 0`, name: "playlist_track_position_positive")
+}
+
+// =============================================================
+// Music Track Vote
+// =============================================================
+
+model Event {
+  id          String         @id @onCreate(uuid())
+  name        String
+  description String?
+  ownerId     String
+  owner       User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  visibility  RoomVisibility @default(PUBLIC)
+  votePolicy  VotePolicy     @default(EVERYONE)
+
+  // Utilisés seulement si votePolicy = location
+  latitude     Float?
+  longitude    Float?
+  radiusMeters Int?
+  startsAt     DateTime?
+  endsAt       DateTime?
+
+  +Timestamps
+
+  tracks  EventTrack[]
+  members EventMember[]
+
+  @@index([ownerId])
+  @@check(expression: sql`"votePolicy" <> 'location' OR ("latitude" IS NOT NULL AND "longitude" IS NOT NULL AND "radiusMeters" IS NOT NULL)`, name: "event_location_required")
+  @@check(expression: sql`"startsAt" IS NULL OR "endsAt" IS NULL OR "startsAt" < "endsAt"`, name: "event_time_range")
+}
+
+// Utilisateur invité à un événement.
+model EventMember {
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  canVote   Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@id([eventId, userId])
+  @@index([userId])
+}
+
+// Morceau proposé dans un événement.
+model EventTrack {
+  id           String           @id @onCreate(uuid())
+  eventId      String
+  event        Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  trackId      String
+  track        Track            @relation(fields: [trackId], references: [id])
+  proposedById String?
+  proposedBy   User?            @relation(fields: [proposedById], references: [id], onDelete: SetNull)
+  status       EventTrackStatus @default(QUEUED)
+  // Somme des votes, dénormalisée pour trier la file rapidement.
+  score        Int              @default(0)
+  playedAt     DateTime?
+  createdAt    DateTime         @default(now())
+
+  votes Vote[]
+
+  @@unique([eventId, trackId])
+  @@index([eventId, status, score])
+}
+
+model Vote {
+  eventTrackId String
+  eventTrack   EventTrack @relation(fields: [eventTrackId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  value        Int        // +1 ou -1
+  createdAt    DateTime   @default(now())
+
+  @@id([eventTrackId, userId])
+  @@index([userId])
+  @@check(expression: sql`"value" IN (-1, 1)`, name: "vote_value")
+}
