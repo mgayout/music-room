@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'01f5d90f7b4a881b2051f8ba5ad33fd8b3871c3e8e61e848babb74c3ab76f48e'>;
+  StorageHashBase<'3b506aae710f77d40c989299c7d2e53f4023fa5b73f5a684eed5decddd1fb000'>;
 export type ExecutionHash =
-  ExecutionHashBase<'8bcadc65f3db58c6e1116bbb0aaab03bae820529e13566bca551485efd98a156'>;
+  ExecutionHashBase<'e7b2e9dc85a1950fdbdc4316bd7c18e2d1ec2df975d5a33251510c00a5ce08b2'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -273,6 +273,12 @@ type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
+      readonly ActivityLog: {
+        readonly platform: {
+          readonly output: 'android' | 'ios' | 'web' | 'other';
+          readonly input: 'android' | 'ios' | 'web' | 'other';
+        };
+      };
       readonly AuthToken: {
         readonly type: {
           readonly output: 'email_verification' | 'password_reset';
@@ -358,6 +364,12 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
+    readonly ActivityLog: {
+      readonly platform: {
+        readonly output: 'android' | 'ios' | 'web' | 'other';
+        readonly input: 'android' | 'ios' | 'web' | 'other';
+      };
+    };
     readonly AuthToken: {
       readonly type: {
         readonly output: 'email_verification' | 'password_reset';
@@ -440,6 +452,19 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_ActivityLog = {
+    appVersion: FieldOutputTypes['public']['ActivityLog']['appVersion'];
+    createdAt: FieldOutputTypes['public']['ActivityLog']['createdAt'];
+    device: FieldOutputTypes['public']['ActivityLog']['device'];
+    id: FieldOutputTypes['public']['ActivityLog']['id'];
+    method: FieldOutputTypes['public']['ActivityLog']['method'];
+    path: FieldOutputTypes['public']['ActivityLog']['path'];
+    platform: FieldOutputTypes['public']['ActivityLog']['platform'];
+    statusCode: FieldOutputTypes['public']['ActivityLog']['statusCode'];
+    userId: FieldOutputTypes['public']['ActivityLog']['userId'];
+    user: public_User | null;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_AuthToken = {
     createdAt: FieldOutputTypes['public']['AuthToken']['createdAt'];
     expiresAt: FieldOutputTypes['public']['AuthToken']['expiresAt'];
@@ -589,13 +614,14 @@ export namespace Models {
     passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     username: FieldOutputTypes['public']['User']['username'];
+    activityLogs: public_ActivityLog[];
     authTokens: public_AuthToken[];
     events: public_Event[];
     oauthAccounts: public_OAuthAccount[];
     playlists: public_Playlist[];
     refreshTokens: public_RefreshToken[];
     readonly [RelationKeys]?:
-      'authTokens' | 'events' | 'oauthAccounts' | 'playlists' | 'refreshTokens';
+      'activityLogs' | 'authTokens' | 'events' | 'oauthAccounts' | 'playlists' | 'refreshTokens';
   };
   export type public_Vote = {
     createdAt: FieldOutputTypes['public']['Vote']['createdAt'];
@@ -610,6 +636,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    ActivityLog: Models.public_ActivityLog;
     AuthToken: Models.public_AuthToken;
     Event: Models.public_Event;
     EventMember: Models.public_EventMember;
@@ -644,6 +671,96 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly ActivityLog: {
+              columns: {
+                readonly appVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly device: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly method: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly path: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly platform: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly statusCode: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ActivityLog_createdAt_idx_9575dbd7';
+                  readonly prefix: 'ActivityLog_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ActivityLog_userId_idx_a489d58a';
+                  readonly prefix: 'ActivityLog_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ActivityLog';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly AuthToken: {
               columns: {
                 readonly createdAt: {
@@ -1825,6 +1942,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['google', 'facebook'];
             };
+            readonly Platform: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['android', 'ios', 'web', 'other'];
+            };
             readonly RoomVisibility: {
               readonly kind: 'valueSet';
               readonly values: readonly ['public', 'private'];
@@ -1852,6 +1973,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly ActivityLog: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ActivityLog';
+    };
     readonly AuthToken: { readonly namespace: 'public' & NamespaceId; readonly model: 'AuthToken' };
     readonly Event: { readonly namespace: 'public' & NamespaceId; readonly model: 'Event' };
     readonly EventMember: {
@@ -1891,6 +2016,76 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly ActivityLog: {
+            readonly fields: {
+              readonly appVersion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly device: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly method: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly path: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly platform: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly statusCode: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly userId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ActivityLog';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly appVersion: { readonly column: 'appVersion' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly device: { readonly column: 'device' };
+                readonly id: { readonly column: 'id' };
+                readonly method: { readonly column: 'method' };
+                readonly path: { readonly column: 'path' };
+                readonly platform: { readonly column: 'platform' };
+                readonly statusCode: { readonly column: 'statusCode' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly AuthToken: {
             readonly fields: {
               readonly createdAt: {
@@ -2796,6 +2991,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly activityLogs: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ActivityLog';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly authTokens: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2969,6 +3175,15 @@ type ContractBase = Omit<
               { readonly name: 'FACEBOOK'; readonly value: 'facebook' },
             ];
           };
+          readonly Platform: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ANDROID'; readonly value: 'android' },
+              { readonly name: 'IOS'; readonly value: 'ios' },
+              { readonly name: 'WEB'; readonly value: 'web' },
+              { readonly name: 'OTHER'; readonly value: 'other' },
+            ];
+          };
           readonly RoomVisibility: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -3022,6 +3237,12 @@ type ContractBase = Omit<
             { readonly name: 'GOOGLE'; readonly value: 'google' },
             { readonly name: 'FACEBOOK'; readonly value: 'facebook' },
           ];
+          readonly Platform: readonly [
+            { readonly name: 'ANDROID'; readonly value: 'android' },
+            { readonly name: 'IOS'; readonly value: 'ios' },
+            { readonly name: 'WEB'; readonly value: 'web' },
+            { readonly name: 'OTHER'; readonly value: 'other' },
+          ];
           readonly RoomVisibility: readonly [
             { readonly name: 'PUBLIC'; readonly value: 'public' },
             { readonly name: 'PRIVATE'; readonly value: 'private' },
@@ -3071,6 +3292,14 @@ type ContractBase = Omit<
     readonly executionHash: ExecutionHash;
     readonly mutations: {
       readonly defaults: readonly [
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ActivityLog';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {

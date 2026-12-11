@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
+    "ActivityLog": {
+      "model": "ActivityLog",
+      "namespace": "public"
+    },
     "AuthToken": {
       "model": "AuthToken",
       "namespace": "public"
@@ -130,6 +134,27 @@
               }
             ]
           },
+          "Platform": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ANDROID",
+                "value": "android"
+              },
+              {
+                "name": "IOS",
+                "value": "ios"
+              },
+              {
+                "name": "WEB",
+                "value": "web"
+              },
+              {
+                "name": "OTHER",
+                "value": "other"
+              }
+            ]
+          },
           "RoomVisibility": {
             "codecId": "pg/text@1",
             "members": [
@@ -192,6 +217,133 @@
           }
         },
         "models": {
+          "ActivityLog": {
+            "fields": {
+              "appVersion": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "device": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "method": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "path": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "platform": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Platform",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "statusCode": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "appVersion": {
+                  "column": "appVersion"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "device": {
+                  "column": "device"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "method": {
+                  "column": "method"
+                },
+                "path": {
+                  "column": "path"
+                },
+                "platform": {
+                  "column": "platform"
+                },
+                "statusCode": {
+                  "column": "statusCode"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ActivityLog"
+            }
+          },
           "AuthToken": {
             "fields": {
               "createdAt": {
@@ -1706,6 +1858,21 @@
               }
             },
             "relations": {
+              "activityLogs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "ActivityLog",
+                  "namespace": "public"
+                }
+              },
               "authTokens": {
                 "cardinality": "1:N",
                 "on": {
@@ -1930,6 +2097,121 @@
       "public": {
         "entries": {
           "table": {
+            "ActivityLog": {
+              "checks": [
+                {
+                  "expression": "\"platform\" IN ('android', 'ios', 'web', 'other')",
+                  "name": "ActivityLog_platform_check_55f06f65",
+                  "prefix": "ActivityLog_platform_check"
+                }
+              ],
+              "columns": {
+                "appVersion": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "device": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "method": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "path": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "platform": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "Platform",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "statusCode": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ActivityLog_userId_idx_a489d58a"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ActivityLog"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "ActivityLog_createdAt_idx_9575dbd7",
+                  "prefix": "ActivityLog_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "ActivityLog_userId_idx_a489d58a",
+                  "prefix": "ActivityLog_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "AuthToken": {
               "checks": [
                 {
@@ -3602,6 +3884,15 @@
                 "facebook"
               ]
             },
+            "Platform": {
+              "kind": "valueSet",
+              "values": [
+                "android",
+                "ios",
+                "web",
+                "other"
+              ]
+            },
             "RoomVisibility": {
               "kind": "valueSet",
               "values": [
@@ -3638,12 +3929,23 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "01f5d90f7b4a881b2051f8ba5ad33fd8b3871c3e8e61e848babb74c3ab76f48e"
+    "storageHash": "3b506aae710f77d40c989299c7d2e53f4023fa5b73f5a684eed5decddd1fb000"
   },
   "execution": {
-    "executionHash": "8bcadc65f3db58c6e1116bbb0aaab03bae820529e13566bca551485efd98a156",
+    "executionHash": "e7b2e9dc85a1950fdbdc4316bd7c18e2d1ec2df975d5a33251510c00a5ce08b2",
     "mutations": {
       "defaults": [
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ActivityLog",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
         {
           "onCreate": {
             "id": "uuidv4",

@@ -64,6 +64,15 @@ enum VotePolicy {
   LOCATION = "location" // présent dans la zone et pendant le créneau
 }
 
+// Plateforme de l'appareil qui envoie la requête (logs).
+enum Platform {
+  @@type("pg/text@1")
+  ANDROID = "android"
+  IOS     = "ios"
+  WEB     = "web"
+  OTHER   = "other"
+}
+
 enum EventTrackStatus {
   @@type("pg/text@1")
   QUEUED  = "queued"
@@ -99,6 +108,7 @@ model User {
   refreshTokens   RefreshToken[]
   playlists       Playlist[]
   events          Event[]
+  activityLogs    ActivityLog[]
 }
 
 model OAuthAccount {
@@ -301,4 +311,26 @@ model Vote {
   @@id([eventTrackId, userId])
   @@index([userId])
   @@check(expression: sql`"value" IN (-1, 1)`, name: "vote_value")
+}
+
+// =============================================================
+// Logs (exigence V.6)
+// =============================================================
+
+// Une ligne par requête reçue : qui, depuis quel appareil, quoi.
+// Plateforme / appareil / version viennent des en-têtes envoyés par l'app mobile.
+model ActivityLog {
+  id         String    @id @onCreate(uuid())
+  userId     String?   // null si la requête n'est pas authentifiée
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  platform   Platform?
+  device     String?
+  appVersion String?
+  method     String    // GET, POST...
+  path       String    // /playlists/123
+  statusCode Int?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
 }
